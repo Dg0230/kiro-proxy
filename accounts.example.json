@@ -1,0 +1,13 @@
+[
+  {
+    "id": "account-1",
+    "email": "user@example.com",
+    "accessToken": "your-access-token-here",
+    "refreshToken": "your-refresh-token-here",
+    "region": "us-east-1",
+    "authMethod": "social",
+    "profileArn": "",
+    "machineId": "",
+    "expiresAt": 1700000000000
+  }
+]

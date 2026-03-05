@@ -1,0 +1,51 @@
+{
+  "port": 5580,
+  "host": "127.0.0.1",
+  "enableMultiAccount": true,
+  "selectedAccountIds": [],
+  "logRequests": true,
+  "maxConcurrent": 10,
+  "maxRetries": 3,
+  "retryDelayMs": 1000,
+  "preferredEndpoint": "codewhisperer",
+  "tokenRefreshBeforeExpiry": 300,
+  "autoStart": true,
+  "autoContinueRounds": 5,
+  "disableTools": false,
+  "autoSwitchOnQuotaExhausted": true,
+  "thinkingOutputFormat": "reasoning_content",
+  "modelThinkingMode": {
+    "claude-sonnet-4.5": false,
+    "claude-opus-4.5": true
+  },
+  "modelMappings": [
+    {
+      "id": "gpt-mapping",
+      "name": "GPT to Claude",
+      "enabled": true,
+      "type": "replace",
+      "sourceModel": "gpt-*",
+      "targetModels": [
+        "claude-sonnet-4.5"
+      ],
+      "priority": 1
+    }
+  ],
+  "apiKeys": [
+    {
+      "id": "default-key",
+      "name": "Default Key",
+      "key": "sk-kiro-proxy-default",
+      "format": "sk",
+      "enabled": true,
+      "createdAt": 1700000000000,
+      "usage": {
+        "totalRequests": 0,
+        "totalCredits": 0,
+        "totalInputTokens": 0,
+        "totalOutputTokens": 0,
+        "daily": {}
+      }
+    }
+  ]
+}
