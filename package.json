@@ -2,11 +2,13 @@
   "name": "kiro-proxy-standalone",
   "version": "1.0.0",
   "description": "Standalone Kiro Proxy Server - OpenAI/Claude compatible API proxy",
-  "main": "dist/index.js",
+  "main": "dist/fc-index.js",
   "type": "module",
   "scripts": {
     "build": "tsc",
+    "build:fc": "tsc && cp package.json dist/",
     "start": "node dist/index.js",
+    "start:fc": "node dist/fc-index.js",
     "dev": "tsx src/index.ts",
     "watch": "tsx watch src/index.ts"
   },

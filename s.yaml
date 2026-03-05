@@ -1,0 +1,31 @@
+edition: 3.0.0
+name: kiro-proxy
+access: custom-domain
+
+# Web Server 模式配置
+# 不指定 handler，让函数计算自动检测监听端口的服务
+
+environmentVariables:
+  KIRO_ACCOUNTS: ""
+
+instanceLifecycleConfig:
+  maxInstances: 10
+  minInstances: 0
+
+caConfig:
+  customDomains:
+    - domain: "*.fcapp.run"
+      certificateConfig:
+        certificate: default
+
+timeout:
+  connectionTimeout: 60
+  functionTimeout: 300
+  initializationTimeout: 120
+
+memorySize: 512
+
+runtime: nodejs20
+
+# Web Server 模式 - 监听端口 15580
+# 函数计算会自动将请求转发到此端口
