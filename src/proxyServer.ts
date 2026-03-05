@@ -1366,7 +1366,7 @@ export class ProxyServer {
           } else {
             const stopReason = hasToolCalls ? 'tool_use' : 'end_turn'
             const messageDelta = createClaudeStreamEvent('message_delta', {
-              delta: { stop_reason: stopReason, stop_sequence: null },
+              delta: { type: 'stop_reason', stop_reason: stopReason, stop_sequence: null },
               usage: { input_tokens: usage.inputTokens, output_tokens: usage.outputTokens }
             })
             res.write(`event: message_delta\ndata: ${JSON.stringify(messageDelta)}\n\n`)

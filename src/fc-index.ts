@@ -5,6 +5,28 @@ import http from 'http'
 import { ProxyServer } from './proxyServer.js'
 import type { ProxyAccount, ProxyConfig, ProxyServerEvents } from './types.js'
 
+// 使用 undici 的 fetch 确保兼容性
+import { fetch, FormData, Headers, Request, Response } from 'undici'
+
+if (!globalThis.fetch) {
+  globalThis.fetch = fetch as unknown as typeof globalThis.fetch
+  globalThis.FormData = FormData as unknown as typeof globalThis.FormData
+  globalThis.Headers = Headers as unknown as typeof globalThis.Headers
+  globalThis.Request = Request as unknown as typeof globalThis.Request
+  globalThis.Response = Response as unknown as typeof globalThis.Response
+}
+
+// 全局异常处理 - 防止进程崩溃
+process.on('uncaughtException', (error) => {
+  console.error('[FC] Uncaught Exception:', error)
+  // 不退出进程，让服务器继续运行
+})
+
+process.on('unhandledRejection', (reason, promise) => {
+  console.error('[FC] Unhandled Rejection at:', promise, 'reason:', reason)
+  // 不退出进程，让服务器继续运行
+})
+
 // 配置
 const config: ProxyConfig = {
   enabled: true,

@@ -350,12 +350,23 @@ export async function callKiroApiStream(
       console.log(`[KiroAPI]   - Tools count: ${payload.conversationState.currentMessage.userInputMessage?.userInputMessageContext?.tools?.length || 0}`)
 
       const headers = getAuthHeaders(account, endpoint)
-      const response = await fetch(endpoint.url, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify(payload),
-        signal
-      })
+
+      // 添加超时控制
+      const controller = new AbortController()
+      const timeoutId = setTimeout(() => controller.abort(), 120000) // 2分钟超时
+
+      // 合并外部 signal 和超时 signal
+      let response: Response
+      try {
+        response = await fetch(endpoint.url, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify(payload),
+          signal: signal ? combineSignals(signal, controller.signal) : controller.signal
+        })
+      } finally {
+        clearTimeout(timeoutId)
+      }
 
       if (response.status === 429) {
         console.log(`[KiroAPI] Endpoint ${endpoint.name} quota exhausted, trying next...`)
@@ -373,8 +384,12 @@ export async function callKiroApiStream(
         throw new Error(`API error ${response.status}: ${body}`)
       }
 
+      if (!response.body) {
+        throw new Error('Response body is null')
+      }
+
       const inputChars = payloadStr.length
-      await parseEventStream(response.body!, onChunk, onComplete, onError, inputChars)
+      await parseEventStream(response.body, onChunk, onComplete, onError, inputChars)
       return
     } catch (error) {
       lastError = error as Error
@@ -389,6 +404,21 @@ export async function callKiroApiStream(
   if (lastError) {
     onError(lastError)
   }
+}
+
+// 合并多个 AbortSignal
+function combineSignals(...signals: AbortSignal[]): AbortSignal {
+  const controller = new AbortController()
+
+  for (const signal of signals) {
+    if (signal.aborted) {
+      controller.abort()
+      break
+    }
+    signal.addEventListener('abort', () => controller.abort(), { once: true })
+  }
+
+  return controller.signal
 }
 
 // 从 headers 中提取 event type
@@ -446,7 +476,7 @@ async function parseEventStream(
   onError: (error: Error) => void,
   inputChars: number = 0
 ): Promise<void> {
-  const reader = body.getReader()
+  let reader: ReadableStreamDefaultReader<Uint8Array> | null = null
   let buffer = new Uint8Array(0)
   let usage = {
     inputTokens: 0,
@@ -467,6 +497,9 @@ async function parseEventStream(
   const processedIds = new Set<string>()
 
   try {
+    // 获取 reader
+    reader = body.getReader()
+
     while (true) {
       const { done, value } = await reader.read()
 
@@ -660,9 +693,16 @@ async function parseEventStream(
 
     onComplete(usage)
   } catch (error) {
+    console.error('[EventStream] Error:', error)
     onError(error as Error)
   } finally {
-    reader.releaseLock()
+    if (reader) {
+      try {
+        reader.releaseLock()
+      } catch {
+        // 忽略释放锁时的错误
+      }
+    }
   }
 }
 
@@ -746,7 +786,7 @@ export async function fetchKiroModels(account: ProxyAccount): Promise<KiroModel[
         break
       }
 
-      const data = await response.json()
+      const data = await response.json() as { models?: KiroModel[]; nextToken?: string }
       allModels.push(...(data.models || []))
       nextToken = data.nextToken
     } while (nextToken)
